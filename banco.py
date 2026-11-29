@@ -1,155 +1,120 @@
-class Banco:
-    def __init__(self, saldo):
-        self.__saldo = saldo
-        self.capacidad_ingresar = False
+class Usuario:
+    def __init__(self):
         self.registros = dict()
 
-    def __repr__(self):
-        return f"Banco(saldo:{self.__saldo}, capacidad_ingresar: {self.capacidad_ingresar}, registros: {self.registros})"
+    def registrarse(self, usuario, contrasena):
+        if usuario not in self.registros:
+            self.registros.update({usuario: contrasena})
+            return True
+        return False
 
-    def registrarse(self):
+    def iniciar_sesion(self, nombre_usuario, contrasena):
+        if nombre_usuario in self.registros:
+            if contrasena == self.registros.get(nombre_usuario):
+                return True
+            return False
+        return False
+
+class CuentaBancaria:
+    def __init__(self, saldo):
+        self.__saldo = saldo
+
+    def depositar(self, monto):
+        if monto < 1:
+            raise ValueError("No se puede ingresar menos de 1$.")
+        self.__saldo += monto
+        return True
+
+    def retirar(self, monto):
+        if monto < 1 or monto > self.__saldo:
+            raise ValueError("No se puede retirar menos de 1$ o mas de el saldo disponible.")
+        self.__saldo -= monto
+        return True
+
+class Menu:
+    def registrarse_menu(self):
         while True:
-            print("Escriba \"salir\" para salir del programa.")
-            nombre_usuario = input("Nombre de usuario: ").strip()
+            print("--REGISTRO DE USUARIOS--")
+            print("Escriba \"salir\" para salir del programa de registros.")
+
+            nombre_usuario = input("Nombre de Usuario: ").strip()
 
             if nombre_usuario.lower() == "salir":
-                return False
+                return
             
-            verificacion_usuario = input(f"¿Seguro de continuar con el nombre de usuario {nombre_usuario}?: ").strip()
+            contrasena = input("Contraseña: ").strip()
 
-            if verificacion_usuario.lower() in ["si", "sí"]:
-                contrasena = input("Introduce la contraseña: ")
+            if contrasena.lower() == "salir":
+                return
 
-                verificacion_contrasena = input(f"¿Deseas establecer la contraseña como {contrasena}?: ").strip()
+            resultado = usuario.registrarse(nombre_usuario, contrasena)
 
-                if verificacion_contrasena.lower() in ["si", "sí"]:
-                    self.registros.update({nombre_usuario: contrasena})
-                    return True
-                elif verificacion_contrasena.lower() == "no":
-                    print("Ok.")
-                else:
-                    print("No entendí la instrucción.")
-
-            elif verificacion_usuario.lower() == "no":
-                print("Ok.")
+            if resultado:
+                print("Registro exitoso.")
+                return True
             else:
-                print("No entendí la instrucción.")
+                print("Registro no completado.")
 
-    def ingreso_usuario(self):
-        intentos_usuario = 0
-        intentos_contrasena = 0
+    def iniciar_sesion_menu(self):
+        intentos = 0
 
         while True:
-            if intentos_usuario or intentos_contrasena == 3:
+
+            if intentos == 3:
                 print("Haz alcanzado el máximo de 3 intentos.")
                 return False
 
-            usuario = input("Ingresa el usuario: ").strip()
+            print("--INICIO DE SESION--")
+            print("Escriba: \"salir\" para salir del programa")
 
-            if usuario in self.registros:
-                self.capacidad_ingresar = True
-
-                print("Usuario ingresado con éxito.")
-
-                contrasena = input("Dime la contraseña de usuario: ")
-                if contrasena == self.registros[usuario]:
-                    print("Inicio de sesión exitoso.")
-                    return True
-
-                else:
-                    self.capacidad_ingresar = False
-                    print("Contrasena incorrecta.")
-                    intentos_contrasena += 1
+            nombre_usuario = input("Nombre de usuario: ").strip()
+            if nombre_usuario.lower() == "salir":
+                return False
             
+            contrasena = input("Contraseña: ").strip()
+            if contrasena.lower() == "salir":
+                return False
+
+            resultado = usuario.iniciar_sesion(nombre_usuario, contrasena)
+
+            if resultado:
+                print("Inicio se sesión exitoso.")
+                return True
             else:
-                self.capacidad_ingresar = False
+                print("Usuario y/o Contraseña incorrectos.")
+                intentos += 1
 
-                print("Usuario incorrecto.")
-                intentos_usuario += 1
-
-    def get_saldo(self):
-        if not self.capacidad_ingresar:
-            print("No puedes ejecutar acciones ya que no has ingresado.")
-            return False
-        
-        print(f"Tu saldo disponible es: {self.__saldo}")
-        return self.__saldo
-
-    def ingresar_saldo(self):
-        if not self.capacidad_ingresar:
-            print("No puedes ejecutar acciones ya que no has ingresado.")
-            return False
-        
+    def depositar_menu(self):
         while True:
+            print("--DEPOSITAR SALDO--")
+
             try:
-                saldo_a_ingresar = int(input("Saldo a ingresar: "))
+                deposito = int(input("Ingrese la cantidad a depositar: "))
             except ValueError:
-                print("Debes ingresar un número entero.")
+                print("Debes ingresar un dato entero.")
                 continue
 
-            if saldo_a_ingresar < 1 :
-                print("La cantidad de dinero a ingresar no puede ser menor a 1.")
-                continue
+            cuenta_bancaria_usuario.depositar(deposito)
+            print(f"${deposito} depositado con éxito.")
+            return True
 
-            self.__saldo += saldo_a_ingresar
-
-            print(f"Saldo actualizado con éxito a +{saldo_a_ingresar}")
-            return
-
-    def retirar_saldo(self):
-        if not self.capacidad_ingresar:
-            print("No puedes ejecutar acciones ya que no has ingresado.")
-            return False
-        
+    def retirar_menu(self):
         while True:
+            print("--RETIRAR SALDO--")
+
             try:
-                saldo_a_retirar = int(input("Saldo a retirar: "))
+                retiro = int(input("Dinero a retirar: "))
             except ValueError:
-                print("Debes ingresar un número entero.")
+                print("Debes ingresar un dato entero.")
                 continue
 
-            if saldo_a_retirar < 1 or saldo_a_retirar > self.__saldo:
-                print("Operación inválida, debes retirar más de 1$ y menos de el saldo disponible.")
-                continue
+            cuenta_bancaria_usuario.retirar(retiro)
+            print("Retiro éxitoso.")
+            return True
 
-            self.__saldo -= saldo_a_retirar
+usuario = Usuario()
+cuenta_bancaria_usuario = CuentaBancaria(10000)
+menu = Menu()
 
-            print(f"Saldo actualizado con éxito a -{saldo_a_retirar}")
-            return
-
-banco_usuario = Banco(10000)
-
-OPCIONES = {
-    1: banco_usuario.registrarse,
-    2: banco_usuario.ingreso_usuario,
-    3: banco_usuario.get_saldo,
-    4: banco_usuario.ingresar_saldo,
-    5: banco_usuario.retirar_saldo,
-}
-
-def main():
-    while True:
-        print("--------------------------------------------------------")
-
-        print("""
-        OPCIONES:
-        1. Registrarse.
-        2. Iniciar Sesión.
-        3. Mostrar saldo disponible.
-        4. Ingresar saldo.
-        5. Retirar saldo.
-        """)
-
-        try:
-            usuario = int(input(": "))
-        except ValueError:
-            print("Debes ingresar un dato entero.")
-            continue
-
-        if usuario in OPCIONES:
-            OPCIONES[usuario]()
-        else:
-            print("No entendí la instrucción.")
-
-if __name__ == "__main__":
-    main()
+menu.registrarse_menu()
+menu.iniciar_sesion_menu()
