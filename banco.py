@@ -1,3 +1,8 @@
+import os
+
+def limpiar_consola():
+    os.system("cls" if os.name == "nt" else "clear")
+
 class Usuario:
     def __init__(self):
         self.registros = dict()
@@ -31,6 +36,35 @@ class CuentaBancaria:
         return True
 
 class Menu:
+    def menu_principal(self):
+
+        OPCIONES = {
+            1: lambda: self.registrarse_menu(usuario),
+            2: lambda: self.iniciar_sesion_menu(usuario),
+            3: lambda: self.depositar_menu(cuenta_bancaria_usuario),
+            4: lambda: self.retirar_menu(cuenta_bancaria_usuario),
+        }
+
+        while True:
+            limpiar_consola()
+
+            print("""
+                1. Registrarse.
+                2. Iniciar Sesión.
+                3. Depositar dinero.
+                4. Retirar dinero.
+                """)
+
+            try:
+                usuario = int(input(": "))
+            except ValueError:
+                print("Debes ingresar un dato entero.")
+
+            if usuario in OPCIONES:
+                OPCIONES[usuario]()
+            else:
+                print("No entendí la instrucción.")
+
     def registrarse_menu(self, objeto_usuario):
         while True:
             print("--REGISTRO DE USUARIOS--")
@@ -46,7 +80,7 @@ class Menu:
             if contrasena.lower() == "salir":
                 return
 
-            verificacion = input(f"¿Seguro de establecer el nombre de usuario como {nombre_usuario} y la contraseña como {contrasena}?: ").strip()
+            verificacion = input(f"¿Seguro de establecer el nombre de usuario como {nombre_usuario} y la contraseña?: ").strip()
 
             if verificacion.lower() in ["si", "sí"]:
 
@@ -131,3 +165,5 @@ class Menu:
 usuario = Usuario()
 cuenta_bancaria_usuario = CuentaBancaria(10000)
 menu = Menu()
+
+menu.menu_principal()
