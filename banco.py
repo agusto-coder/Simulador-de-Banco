@@ -12,7 +12,6 @@ class Usuario:
         if nombre_usuario in self.registros:
             if contrasena == self.registros.get(nombre_usuario):
                 return True
-            return False
         return False
 
 class CuentaBancaria:
@@ -21,18 +20,18 @@ class CuentaBancaria:
 
     def depositar(self, monto):
         if monto < 1:
-            raise ValueError("No se puede ingresar menos de 1$.")
+            return False
         self.__saldo += monto
         return True
 
     def retirar(self, monto):
         if monto < 1 or monto > self.__saldo:
-            raise ValueError("No se puede retirar menos de 1$ o mas de el saldo disponible.")
+            return False
         self.__saldo -= monto
         return True
 
 class Menu:
-    def registrarse_menu(self):
+    def registrarse_menu(self, objeto_usuario):
         while True:
             print("--REGISTRO DE USUARIOS--")
             print("Escriba \"salir\" para salir del programa de registros.")
@@ -47,15 +46,24 @@ class Menu:
             if contrasena.lower() == "salir":
                 return
 
-            resultado = usuario.registrarse(nombre_usuario, contrasena)
+            verificacion = input(f"¿Seguro de establecer el nombre de usuario como {nombre_usuario} y la contraseña como {contrasena}?: ").strip()
 
-            if resultado:
-                print("Registro exitoso.")
-                return True
+            if verificacion.lower() in ["si", "sí"]:
+
+                resultado = objeto_usuario.registrarse(nombre_usuario, contrasena)
+
+                if resultado:
+                    print("Registro exitoso.")
+                    return True
+                else:
+                    print("Registro no completado. Usuario ya registrado.")
+
+            elif verificacion.lower() == "no":
+                continue
             else:
-                print("Registro no completado.")
+                print("No entendí la instrucción.")
 
-    def iniciar_sesion_menu(self):
+    def iniciar_sesion_menu(self, objeto_usuario):
         intentos = 0
 
         while True:
@@ -75,7 +83,7 @@ class Menu:
             if contrasena.lower() == "salir":
                 return False
 
-            resultado = usuario.iniciar_sesion(nombre_usuario, contrasena)
+            resultado = objeto_usuario.iniciar_sesion(nombre_usuario, contrasena)
 
             if resultado:
                 print("Inicio se sesión exitoso.")
@@ -84,7 +92,7 @@ class Menu:
                 print("Usuario y/o Contraseña incorrectos.")
                 intentos += 1
 
-    def depositar_menu(self):
+    def depositar_menu(self, objeto_cuenta_bancaria):
         while True:
             print("--DEPOSITAR SALDO--")
 
@@ -94,11 +102,15 @@ class Menu:
                 print("Debes ingresar un dato entero.")
                 continue
 
-            cuenta_bancaria_usuario.depositar(deposito)
-            print(f"${deposito} depositado con éxito.")
-            return True
+            resultado = objeto_cuenta_bancaria.depositar(deposito)
 
-    def retirar_menu(self):
+            if resultado:
+                print(f"${deposito} depositado con éxito.")
+                return True
+            else:
+                print("No puedes depositar menos de $1.")
+
+    def retirar_menu(self, objeto_cuenta_bancaria):
         while True:
             print("--RETIRAR SALDO--")
 
@@ -108,13 +120,14 @@ class Menu:
                 print("Debes ingresar un dato entero.")
                 continue
 
-            cuenta_bancaria_usuario.retirar(retiro)
-            print("Retiro éxitoso.")
-            return True
+            resultado = objeto_cuenta_bancaria.retirar(retiro)
+
+            if resultado:
+                print("Retiro éxitoso.")
+                return True
+            else:
+                print("Retiro no válido. No puedes retirar menos de $1 o más del saldo disponible.")
 
 usuario = Usuario()
 cuenta_bancaria_usuario = CuentaBancaria(10000)
 menu = Menu()
-
-menu.registrarse_menu()
-menu.iniciar_sesion_menu()
