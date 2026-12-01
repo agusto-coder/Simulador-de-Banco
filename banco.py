@@ -1,8 +1,3 @@
-import os
-
-def limpiar_consola():
-    os.system("cls" if os.name == "nt" else "clear")
-
 class Usuario:
     def __init__(self):
         self.registros = dict()
@@ -23,6 +18,10 @@ class CuentaBancaria:
     def __init__(self, saldo):
         self.__saldo = saldo
 
+    @property
+    def get_saldo(self):
+        return self.__saldo
+
     def depositar(self, monto):
         if monto < 1:
             return False
@@ -30,6 +29,8 @@ class CuentaBancaria:
         return True
 
     def retirar(self, monto):
+        if self.__saldo == 0:
+            return
         if monto < 1 or monto > self.__saldo:
             return False
         self.__saldo -= monto
@@ -43,27 +44,30 @@ class Menu:
             2: lambda: self.iniciar_sesion_menu(usuario),
             3: lambda: self.depositar_menu(cuenta_bancaria_usuario),
             4: lambda: self.retirar_menu(cuenta_bancaria_usuario),
+            5: lambda: self.mostrar_saldo_menu(cuenta_bancaria_usuario),
         }
 
         while True:
-            limpiar_consola()
 
             print("""
-                1. Registrarse.
-                2. Iniciar Sesión.
-                3. Depositar dinero.
-                4. Retirar dinero.
-                """)
+    1. Registrarse.
+    2. Iniciar Sesión.
+    3. Depositar dinero.
+    4. Retirar dinero.
+    5. Mostrar saldo disponible.
+    """)
 
             try:
-                usuario = int(input(": "))
+                usuario_menu = int(input(": "))
             except ValueError:
                 print("Debes ingresar un dato entero.")
+                continue
 
-            if usuario in OPCIONES:
-                OPCIONES[usuario]()
+            if usuario_menu in OPCIONES:
+                OPCIONES[usuario_menu]()
+
             else:
-                print("No entendí la instrucción.")
+                print("Esa opción no existe..")
 
     def registrarse_menu(self, objeto_usuario):
         while True:
@@ -156,11 +160,17 @@ class Menu:
 
             resultado = objeto_cuenta_bancaria.retirar(retiro)
 
-            if resultado:
+            if resultado == None:
+                print("Tienes $0, no puedes retirar nada.")
+            elif resultado:
                 print("Retiro éxitoso.")
                 return True
             else:
                 print("Retiro no válido. No puedes retirar menos de $1 o más del saldo disponible.")
+
+    def mostrar_saldo_menu(self, objeto_cuenta_bancaria):
+        resultado = objeto_cuenta_bancaria.get_saldo
+        print(resultado)
 
 usuario = Usuario()
 cuenta_bancaria_usuario = CuentaBancaria(10000)
